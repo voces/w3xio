@@ -73,14 +73,16 @@ const APPS: Record<string, App> = {
   },
   "irrbahn": {
     dir: Deno.env.get("IRRBAHN_DIR") ?? "/data/irrbahn/app",
-    service: "irrbahn",
-    // Deploys the master tip; `version` is the merged commit SHA. The build is
-    // the checkout's own `deploy/build` (VL to wasm with the compiler kept on
-    // the box, then the client bundle), so irrbahn changes its build without a
-    // change here.
+    // deploy/release does the deploy: it builds the commit as a release of its
+    // own, starts it beside the one before, switches nginx to it and lets the
+    // old one drain (players finish their races, then reload onto the new one).
+    // irrbahn-deployed, restarted after it, only checks that a build is current.
+    // See docs/deploy.md in the irrbahn repo.
+    service: "irrbahn-deployed",
+    // Deploys the master tip; `version` is the merged commit SHA.
     fetch: ["git", "fetch", "origin", "master"],
     target: (version) => version,
-    build: ["./deploy/build"],
+    build: ["./deploy/release"],
   },
 };
 
