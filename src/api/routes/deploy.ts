@@ -71,6 +71,17 @@ const APPS: Record<string, App> = {
     target: (version) => version,
     build: ["deno", "install"],
   },
+  "irrbahn": {
+    dir: Deno.env.get("IRRBAHN_DIR") ?? "/data/irrbahn/app",
+    service: "irrbahn",
+    // Deploys the master tip; `version` is the merged commit SHA. The build is
+    // the checkout's own `deploy/build` (VL to wasm with the compiler kept on
+    // the box, then the client bundle), so irrbahn changes its build without a
+    // change here.
+    fetch: ["git", "fetch", "origin", "master"],
+    target: (version) => version,
+    build: ["./deploy/build"],
+  },
 };
 
 // One deploy per app at a time, in arrival order: two overlapping runs would
